@@ -122,7 +122,7 @@
         .pwa-help-card .pwa-note { margin: 0 0 14px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; font-size: 14px; color: #92400e; }
         .pwa-help-card .pwa-btn { width: 100%; padding: 11px; font-size: 16px; }
         .pwa-share { display: inline-block; border: 1.5px solid currentColor; border-radius: 5px; padding: 0 4px; font-size: 12px; color: #4f46e5; }
-        /* Tablet in landscape (Galaxy Tab etc.): one fixed screen with no page scrolling.
+        /* Landscape screens 900px or wider (tablets held sideways and PCs): one fixed screen with no page scrolling.
            All sizes here are in rem, and a script sets the root font size from the real usable screen
            height (status bar, navigation bar and browser bar excluded), so the whole app grows or shrinks
            to fill the screen instead of using fixed margins.
@@ -130,7 +130,7 @@
            storage/backup footer at its bottom). Right: the study screen. Both boxes start and end at the
            same height. If a screen is taller than the space (e.g. reading mode), only the right side scrolls.
            Phones and portrait screens keep the original single-column layout. */
-        @media (orientation: landscape) and (min-width: 900px) and (pointer: coarse) {
+        @media (orientation: landscape) and (min-width: 900px) {
             html, #appBody { height: 100%; overflow: hidden; }
             #appBody { height: 100dvh; display: grid; grid-template-columns: 15.625rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
                 column-gap: 1.5rem; align-items: stretch; justify-content: stretch; padding: 1.25rem 1.5rem; }
@@ -861,14 +861,14 @@
             screen.orientation.lock('landscape').catch(() => { /* Not allowed here: keep the current orientation. */ });
         })();
 
-        // Landscape tablet: scale the whole app (root font size; the layout is in rem) to the real usable
+        // Landscape tablet or PC: scale the whole app (root font size; the layout is in rem) to the real usable
         // height of the screen, so it fills the screen on any tablet, browser or installed app.
         // Starts from a common size for all screens and only shrinks a screen further if it would
         // overflow (reading mode is allowed to scroll).
         (function fitTabletScreen() {
-            const query = matchMedia('(orientation: landscape) and (min-width: 900px) and (pointer: coarse)');
+            const query = matchMedia('(orientation: landscape) and (min-width: 900px)');
             const DESIGN_HEIGHT = 690;  // usable height (px) the landscape layout is drawn for at 16px
-            const MIN_SCALE = 0.7, MAX_SCALE = 1.35;
+            const MIN_SCALE = 0.7, MAX_SCALE = 1.9;
             const root = document.documentElement;
             let frame = 0, lastHeight = 0;
             const setScale = scale => { root.style.fontSize = (16 * scale).toFixed(2) + 'px'; };
@@ -877,7 +877,8 @@
                 const header = document.getElementById('appHeader');
                 if (!main || !header) return false;
                 const reading = document.getElementById('bookReadingView') && !document.getElementById('bookReadingView').classList.contains('hidden');
-                return (!reading && main.scrollHeight - main.clientHeight > 1) || header.scrollHeight - header.clientHeight > 1;
+                return (!reading && main.scrollHeight - main.clientHeight > 1) || header.scrollHeight - header.clientHeight > 1
+                    || main.scrollWidth - main.clientWidth > 1 || document.documentElement.scrollWidth - window.innerWidth > 1;
             };
             function fit() {
                 if (!query.matches) { root.style.fontSize = ''; return; }
