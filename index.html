@@ -3707,7 +3707,13 @@
             if (wordIndexBadge) wordIndexBadge.innerText = `Word #${currentIndex + 1}`;
 
             document.getElementById('prevBtn').disabled = currentIndex === 0;
-            document.getElementById('nextBtn').disabled = currentIndex === wordsData.length - 1;
+            // On the last word the next button wraps around to the first word.
+            const nextBtn = document.getElementById('nextBtn');
+            const isLastWord = currentIndex === wordsData.length - 1;
+            nextBtn.disabled = wordsData.length <= 1;
+            nextBtn.innerHTML = isLastWord
+                ? '처음으로 <i class="fa-solid fa-rotate-left"></i>'
+                : '다음 단어 <i class="fa-solid fa-chevron-right"></i>';
 
             // Keep the word count correct before the accordion is opened.
             const totalWordCountEl = document.getElementById('totalWordCount');
@@ -3718,10 +3724,10 @@
         }
 
         function nextCard() {
-            if (currentIndex < wordsData.length - 1) {
-                currentIndex++;
-                renderCard();
-            }
+            if (wordsData.length <= 1) return;
+            // After the last word, go back to the first one.
+            currentIndex = currentIndex < wordsData.length - 1 ? currentIndex + 1 : 0;
+            renderCard();
         }
 
         function prevCard() {
